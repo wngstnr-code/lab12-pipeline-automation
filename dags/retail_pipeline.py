@@ -109,7 +109,7 @@ def retail_pipeline():
         try:
             rel = con.sql("SELECT * FROM dw.mart_monthly_revenue ORDER BY ym, revenue DESC")
             rel.write_csv(str(out), header=True)
-            rows = con.sql("SELECT count(*) FROM dw.mart_monthly_revenue").fetchone()[0]
+            rows = con.execute("SELECT count(*) FROM dw.mart_monthly_revenue").fetchone()[0]
         finally:
             con.close()
         print(f"Exported {rows} rows to {out}")
