@@ -6,11 +6,22 @@ models:
     columns:
       - name: customer_id
         tests: [unique, not_null]
+      - name: region                  # Exercise 5 (extra): only known regions
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Jawa', 'Sumatera', 'Kalimantan', 'Sulawesi', 'Papua']
 
   - name: dim_product
     columns:
       - name: product_id
         tests: [unique, not_null]
+      - name: category                # Exercise 5: new test
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Electronics', 'Furniture', 'Accessories']
 
   - name: dim_date
     columns:
@@ -36,3 +47,36 @@ models:
           - not_null
           - relationships:            # no orphan products
               arguments: {to: ref('dim_product'), field: product_id}
+
+  # ---- Part E marts ------------------------------------------------------
+  - name: mart_sales_region_month
+    columns:
+      - name: ym
+        tests: [not_null]
+      - name: region
+        tests: [not_null]
+
+  - name: mart_top5_products_per_category
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+      - name: rank_in_category
+        tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+  - name: mart_revenue_growth
+    columns:
+      - name: ym
+        tests: [unique, not_null]
+
+  - name: mart_top_customers
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_customer'), field: customer_id}
